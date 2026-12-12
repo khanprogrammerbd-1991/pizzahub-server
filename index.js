@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { connectDB } from "./src/config/db.js";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./src/config/auth.js";
+import { verifyJWT, verifyRole } from "./src/middlewares/authMiddleware.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -35,18 +36,29 @@ app.use(
 // Mount Better Auth routes
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-app.use(express.json({ limit: "10mb" }));
+
 
 // NOTE: Stripe Webhook route will be mounted BEFORE express.json() in Phase 6
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
+
+// Test Protected Route (Verifies 401 when no token is sent)
+app.get("/api/test-auth", verifyJWT, (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "JWT verified successfully",
+    user: req.user,
+  });
+});
+
+
 
 // Health Check Route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "PizzaHub API Server is running smoothly",
-    timestamp: new Date().toISOString(),
+    user: req.user,
   });
 });
 
