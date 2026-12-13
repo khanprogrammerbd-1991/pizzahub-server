@@ -6,7 +6,7 @@ import { connectDB } from "./src/config/db.js";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./src/config/auth.js";
 import { verifyJWT, verifyRole } from "./src/middlewares/authMiddleware.js";
-
+import menuRoutes from "./src/routes/menuRoutes.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -50,6 +50,11 @@ app.get("/api/test-auth", verifyJWT, (req, res) => {
     user: req.user,
   });
 });
+
+
+
+// Mount Application API Routes
+app.use("/api/menu", menuRoutes);    
 
 
 
