@@ -7,6 +7,9 @@ import { toNodeHandler } from "better-auth/node";
 import { auth } from "./src/config/auth.js";
 import { verifyJWT, verifyRole } from "./src/middlewares/authMiddleware.js";
 import menuRoutes from "./src/routes/menuRoutes.js";
+import menuRoutes from "./src/routes/menuRoutes.js";
+import orderRoutes from "./src/routes/orderRoutes.js";
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -55,6 +58,9 @@ app.get("/api/test-auth", verifyJWT, (req, res) => {
 
 // Mount Application API Routes
 app.use("/api/menu", menuRoutes);    
+
+// Mount Application API Routes
+app.use("/api/orders", orderRoutes);
 
 
 
