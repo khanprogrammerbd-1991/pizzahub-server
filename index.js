@@ -9,6 +9,7 @@ import { verifyJWT } from "./src/middlewares/authMiddleware.js";
 import menuRoutes from "./src/routes/menuRoutes.js";
 import orderRoutes from "./src/routes/orderRoutes.js";
 import adminRoutes from "./src/routes/adminRoutes.js";
+import contactRoutes from "./src/routes/contactRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
