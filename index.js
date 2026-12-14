@@ -10,6 +10,8 @@ import menuRoutes from "./src/routes/menuRoutes.js";
 import orderRoutes from "./src/routes/orderRoutes.js";
 import adminRoutes from "./src/routes/adminRoutes.js";
 import contactRoutes from "./src/routes/contactRoutes.js";
+import paymentRoutes from "./src/routes/paymentRoutes.js";
+import { handleStripeWebhook } from "./src/controllers/paymentController.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,7 +41,14 @@ app.use(
 // Mount Better Auth routes BEFORE express.json()
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-// NOTE: Stripe Webhook route will be mounted BEFORE express.json() in Phase 6
+// Stripe Webhook MUST receive raw unparsed bytes BEFORE express.json()
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook
+);
+
+
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 
@@ -64,6 +73,9 @@ app.get("/api/test-auth", verifyJWT, (req, res) => {
 app.use("/api/menu", menuRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/payments", paymentRoutes);
+
 
 // 404 Handler for Unmatched Routes
 app.use((req, res) => {
