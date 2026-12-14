@@ -16,9 +16,9 @@ import { handleStripeWebhook } from "./src/controllers/paymentController.js";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Allowed frontend origins (Local + Production)
+// Allowed frontend origins (Local + Production, normalized without trailing slash)
 const allowedOrigins = [
-  process.env.CLIENT_URL,
+  process.env.CLIENT_URL?.replace(/\/$/, ""),
   "http://localhost:3000",
 ].filter(Boolean);
 
@@ -48,7 +48,6 @@ app.post(
   handleStripeWebhook
 );
 
-
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 
@@ -75,7 +74,6 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/payments", paymentRoutes);
-
 
 // 404 Handler for Unmatched Routes
 app.use((req, res) => {

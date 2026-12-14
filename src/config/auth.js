@@ -2,16 +2,26 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { APIError } from "better-auth/api";
+import { ObjectId } from "mongodb";
 import { connectDB, getClient } from "./db.js";
 
 const db = await connectDB();
 const client = getClient();
 
+const clientOrigin = process.env.CLIENT_URL?.replace(/\/$/, "");
+const authBaseUrl = process.env.BETTER_AUTH_URL?.replace(/\/$/, "");
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
-  trustedOrigins: [process.env.CLIENT_URL, "http://localhost:3000"].filter(Boolean),
+  baseURL: authBaseUrl,
+  trustedOrigins: [clientOrigin, "http://localhost:3000"].filter(Boolean),
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
@@ -66,7 +76,11 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session) => {
-          const existingUser = await db.collection("users").findOne({ id: session.userId });
+          const userFilter = ObjectId.isValid(session.userId)
+            ? { $or: [{ _id: new ObjectId(session.userId) }, { id: session.userId }] }
+            : { id: session.userId };
+
+          const existingUser = await db.collection("users").findOne(userFilter);
           if (existingUser?.isBlocked) {
             throw new APIError("FORBIDDEN", {
               message: "Your account has been blocked by an administrator.",
