@@ -194,3 +194,56 @@ export async function getAllMenuAdmin(req, res, next) {
     next(error);
   }
 }
+
+// 6. ADMIN: View All Contact / Support Messages (GET /api/admin/messages)
+export async function getAllContactMessages(req, res, next) {
+  try {
+    const db = getDB();
+    const messages = await db
+      .collection("contactMessages")
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .toArray();
+
+    res.status(200).json({
+      success: true,
+      data: messages,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// 7. ADMIN: Mark a Contact Message as Read (PATCH /api/admin/messages/:id/read)
+export async function markMessageAsRead(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid message ID format",
+      });
+    }
+
+    const db = getDB();
+    const result = await db.collection("contactMessages").updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { status: "read", readAt: new Date() } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Message not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Message marked as read",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
