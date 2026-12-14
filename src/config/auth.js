@@ -15,7 +15,12 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: authBaseUrl,
-  trustedOrigins: [clientOrigin, "http://localhost:3000"].filter(Boolean),
+  trustedOrigins: [
+    clientOrigin,
+    "https://pizzahub-client-mocha.vercel.app",
+    "https://pizzahub-client-*.vercel.app",
+    "http://localhost:3000",
+  ].filter(Boolean),
   advanced: {
     defaultCookieAttributes: {
       sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
